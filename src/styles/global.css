@@ -1,0 +1,534 @@
+/* frontend/src/components/ConsolidacionForm.css */
+
+.consolidacion-container {
+    padding: 20px;
+    max-width: 800px;
+    margin: 20px auto;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background-color: #fff;
+}
+
+.consolidacion-heading {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.consolidacion-sub-heading {
+    color: #555;
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.consolidacion-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.consolidacion-input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.consolidacion-label {
+    margin-bottom: 5px;
+    font-weight: bold;
+    color: #666;
+}
+
+.consolidacion-file-input,
+.consolidacion-date-input { /* Agrupamos para aplicar estilos comunes */
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #f9f9f9;
+}
+
+.consolidacion-button {
+    padding: 12px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+}
+
+.consolidacion-button:hover { /* Pseudo-clase para el efecto hover */
+    background-color: #0056b3;
+}
+
+.consolidacion-button:disabled { /* Pseudo-clase para el estado disabled */
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+.consolidacion-loading {
+    color: #007bff;
+    text-align: center;
+    font-weight: bold;
+}
+
+.consolidacion-error {
+    color: #dc3545;
+    text-align: center;
+    font-weight: bold;
+}
+
+.consolidacion-success {
+    color: #28a745;
+    text-align: center;
+    font-weight: bold;
+}
+
+.consolidacion-preview-section {
+    margin-top: 40px;
+    padding: 20px;
+    border-top: 1px solid #eee;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #343a40;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin-top: 0;
+    margin-bottom: 0.5em;
+    font-weight: 600;
+    color: #212529;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 1em;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #dee2e6;
+    margin: 30px 0;
+}
+
+/* --- Layout General de la Aplicación --- */
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.app-header {
+    background-color: #282c34;
+    padding: 20px;
+    color: white;
+    margin-bottom: 30px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.app-header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    color: white; /* Sobrescribe el color base para encabezados */
+}
+
+.app-main-content {
+    padding: 0; /* Asegura que el contenido se extienda bien */
+}
+
+/* --- Contenedor tipo "Card" para Componentes/Secciones --- */
+.card-container {
+    padding: 25px;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 30px; /* Espacio entre diferentes "cards" */
+}
+
+/* --- Secciones de Componentes --- */
+.component-section {
+    padding: 0; /* Contenedor general para la sección de un componente */
+}
+
+.component-section-preview {
+    margin-top: 40px; /* Espacio superior para la sección de previsualización */
+    border-top: 1px dashed #ced4da; /* Separador visual */
+    padding-top: 30px;
+}
+
+.component-section-details {
+    margin-top: 40px; /* Similar a la previsualización, para los detalles de un lote */
+    border-top: 1px dashed #ced4da;
+    padding-top: 30px;
+}
+
+/* --- Encabezados de Sección Comunes --- */
+.section-heading {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 2em;
+}
+
+.section-subheading {
+    color: #555;
+    margin-top: 25px;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 5px;
+}
+
+/* --- Botones --- */
+.btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.2s ease, opacity 0.3s ease;
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.btn-primary:active {
+    background-color: #004085;
+    transform: translateY(0);
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    color: white;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+    transform: translateY(-1px);
+}
+
+.btn-danger:active {
+    background-color: #a71d2a;
+    transform: translateY(0);
+}
+
+/* Estilo para botones más pequeños, útil en tablas */
+.btn-small {
+    padding: 8px 12px;
+    font-size: 0.9em;
+}
+
+/* Deshabilitar todos los botones con la clase .btn */
+.btn:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+}
+
+/* --- Mensajes de Estado --- */
+.message-loading {
+    color: #007bff;
+    text-align: center;
+    font-weight: bold;
+    padding: 8px 0;
+}
+
+.message-error {
+    color: #dc3545;
+    text-align: center;
+    font-weight: bold;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.message-success {
+    color: #28a745;
+    text-align: center;
+    font-weight: bold;
+    background-color: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+/* --- Formularios --- */
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px; /* Espacio entre los grupos de formulario */
+    margin-top: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-label {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #495057;
+    font-size: 0.95em;
+}
+
+.form-input {
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 1em;
+    width: 100%;
+    box-sizing: border-box; /* Incluye padding y border en el ancho total */
+}
+
+.form-input:focus {
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-file-input { /* Estilos específicos para inputs de tipo file si los necesitas */
+    padding: 8px; /* Un poco menos de padding para que no se vea tan grande */
+}
+
+/* --- Tablas de Datos --- */
+.table-responsive {
+    overflow-x: auto; /* Permite desplazamiento horizontal en tablas grandes */
+    margin-bottom: 20px; /* Espacio debajo de la tabla */
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px; /* Espacio entre el título y la tabla */
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    border-radius: 8px;
+    overflow: hidden; /* Para que el border-radius se aplique a los bordes de la tabla */
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.data-table th {
+    background-color: #e9ecef;
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+
+.data-table tbody tr:hover {
+    background-color: #f1f1f1;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.consolidacion-form-container {
+    display: flex; /* Convierte el contenedor en un contenedor flex */
+    gap: 15px;    /* Opcional: Añade espacio entre los botones */
+    /* Otras propiedades de Flexbox útiles: */
+    /* justify-content: center;  // Centra los botones horizontalmente */
+    /* align-items: center;    // Centra los botones verticalmente si tienen diferentes alturas */
+}
+
+/* Opcional: Estilos para los botones si los necesitas */
+.action-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f0f0f0;
+    /* Puedes personalizar más aquí */
+}
+
+/* --- Responsive Table (para LotesHistorial, si la necesitas, y previsualización) --- */
+@media (max-width: 768px) {
+    .data-table, .data-table tbody, .data-table tr, .data-table td {
+        display: block;
+        width: 100%;
+    }
+    .data-table thead {
+        display: none;
+    }
+    .data-table td {
+        text-align: right;
+        padding-left: 50%; /* Espacio para el pseudo-elemento */
+        position: relative;
+    }
+    .data-table td::before {
+        content: attr(data-label); /* Usa el atributo data-label del HTML */
+        position: absolute;
+        left: 10px;
+        width: calc(50% - 20px);
+        padding-right: 10px;
+        white-space: nowrap;
+        text-align: left;
+        font-weight: bold;
+        color: #777;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000; /* Asegura que la modal esté por encima de otros elementos */
+    }
+
+    .modal-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 90%; /* Ajusta el ancho según sea necesario */
+        max-height: 90%; /* Ajusta la altura según sea necesario */
+        overflow-y: auto; /* Permite desplazamiento si el contenido es grande */
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        position: relative; /* Para posicionar el botón de cierre */
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .modal-title {
+        margin: 0;
+        font-size: 1.5em;
+        color: #333;
+    }
+
+    .modal-close-button {
+        background: none;
+        border: none;
+        font-size: 2em;
+        cursor: pointer;
+        color: #999;
+    }
+
+    .modal-close-button:hover {
+        color: #666;
+    }
+
+    .modal-body {
+        margin-bottom: 15px;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+        text-align: right;
+    }
+
+    /* Estilos para la tabla dentro de la modal (si tus estilos data-table no son globales) */
+    .modal-content .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    .modal-content .data-table th,
+    .modal-content .data-table td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: left;
+        vertical-align: top; /* Alineación vertical para el contenido de la celda */
+    }
+
+    .modal-content .data-table th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+
+    /* Estilos responsive básicos para la tabla dentro de la modal */
+    @media (max-width: 768px) {
+        .modal-content .table-responsive {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .modal-content .data-table thead {
+            display: none; /* Oculta los encabezados en pantallas pequeñas */
+        }
+
+        .modal-content .data-table,
+        .modal-content .data-table tbody,
+        .modal-content .data-table tr,
+        .modal-content .data-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .modal-content .data-table tr {
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .modal-content .data-table td {
+            text-align: right;
+            padding-left: 50%; /* Espacio para la etiqueta */
+            position: relative;
+        }
+
+        .modal-content .data-table td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 0;
+            width: 45%;
+            padding-left: 15px;
+            font-weight: bold;
+            text-align: left;
+        }
+    }
+}
+
+
+
+
+
+
+
