@@ -9,23 +9,13 @@
 //   como peticiones de datos, suscripciones, o manipulación directa del DOM.
 import React, { useState, useEffect } from 'react';
 import FacturaDetalleModal from "./FacturaDetalleModal.jsx";
-
-// Línea 7: Importa las funciones de la API que este componente va a utilizar.
-// TEORÍA: Aquí es donde conectamos directamente con nuestro archivo api.js centralizado.
-// Esto mantiene la lógica de la API separada de la lógica de la UI.
 import { consolidarFacturacion, guardarFacturacion, getFacturasByContractId } from '../services/api';
-import {exportToExcel, exportToExcelModified2} from "../utils/excelUtils.js";
+import {exportToExcel, exportToExcelModified2, exportToExcelCapacities} from "../utils/excelUtils.js";
 
 // Línea 11: Define el componente funcional ConsolidacionForm.
 // TEORÍA: Los componentes funcionales son la forma moderna de escribir componentes en React.
 // Reciben 'props' (propiedades) como argumento y devuelven JSX (JavaScript XML) que describe la UI.
 function ConsolidacionForm() {
-    // --- ESTADOS DEL COMPONENTE ---
-    // Línea 15-20: Define los estados utilizando el hook useState.
-    // TEORÍA: useState devuelve un array con dos elementos:
-    //   1. El valor actual del estado.
-    //   2. Una función para actualizar ese estado.
-    // Ej: const [nombreEstado, setNombreEstado] = useState(valorInicial);
 
     const [facturasFile, setFacturasFile] = useState(null); // Almacena el archivo de facturas seleccionado.
     const [viajesFile, setViajesFile] = useState(null);     // Almacena el archivo de viajes seleccionado.
@@ -44,7 +34,6 @@ function ConsolidacionForm() {
     const [showFacturasSinViaje, setShowFacturasSinViaje] = useState(true);
     const [showDescarga, setShowDescarga] = useState(false);
 
-    // Función auxiliar para formatear fechas (la misma que en LotesHistorial, podemos reusarla)
     const formatDate = (dateString) => {
         if (!dateString) return 'N/A';
         const date = new Date(dateString);
@@ -219,7 +208,7 @@ function ConsolidacionForm() {
         }
     };
 
-    const downloadCapacitiesGenerados = () => {
+    const downloadCapacitiesGenerados_old = () => {
         if (consolidatedData && consolidatedData.capacities) {
             const dataToExport = consolidatedData.capacities.map(capacity => ({
                 'Contract ID': capacity.contractId,
@@ -228,6 +217,23 @@ function ConsolidacionForm() {
             }));
             exportToExcel(dataToExport, 'Capacities Generados', 'capacities_generados.xlsx');
             setSuccessMessage('Archivo "capacities_generados.xlsx" descargado.');
+        } else {
+            setError('No hay capacities generados para descargar.');
+        }
+    };
+
+    const downloadCapacitiesGenerados = () => {
+
+        if (consolidatedData?.capacities?.length > 0) {
+
+            exportToExcelCapacities(
+                consolidatedData.capacities,   // 🔥 Ahora envías todo el objeto completo
+                'Capacities Generados',
+                'capacities_generados.xlsx'
+            );
+
+            setSuccessMessage('Archivo "capacities_generados.xlsx" descargado.');
+
         } else {
             setError('No hay capacities generados para descargar.');
         }

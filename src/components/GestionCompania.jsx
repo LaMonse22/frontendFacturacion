@@ -1,8 +1,8 @@
 // src/components/GestionCompania.jsx
 
-import React, { useState, useEffect } from "react";
-import { buscarCompaniasPorNombre } from "../Services/api.js"; // Asegúrate de la ruta correcta
-import EditCompany from "./EditCompany.jsx"; // Asegúrate de la ruta correcta
+import React, { useState } from "react";
+import { buscarCompaniasPorNombre } from "../Services/api.js";
+import EditCompany from "./EditCompany.jsx";
 
 function GestionCompania() {
     const [loading, setLoading] = useState(false);
