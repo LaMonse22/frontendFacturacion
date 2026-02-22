@@ -45,6 +45,232 @@ export const exportToExcel = (data, sheetName, fileName) => {
     saveAs(blob, fileName); // Guarda el Blob con el nombre de archivo especificado
 };
 
+export const exportToExcelCapacities = (capacities, sheetName, fileName) => {
+
+    if (!capacities || capacities.length === 0) {
+        alert('No hay datos para exportar.');
+        return;
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet([]);
+    ws['!merges'] = [];
+
+    const lightBlue = "D9EAF7";
+
+    const titleStyle = {
+        font: { bold: true },
+        fill: { fgColor: { rgb: lightBlue } },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+
+    const headerStyle = {
+        font: { bold: true },
+        fill: { fgColor: { rgb: lightBlue } },
+        alignment: { horizontal: "center" }
+    };
+
+    const thinBorder = {
+        top: { style: "thin" },
+        bottom: { style: "thin" },
+        left: { style: "thin" },
+        right: { style: "thin" }
+    };
+
+    const thickBorder = {
+        top: { style: "medium" },
+        bottom: { style: "medium" },
+        left: { style: "medium" },
+        right: { style: "medium" }
+    };
+
+    let currentRow = 0;
+
+    // =============================
+    // 1️⃣ RESUMEN
+    // =============================
+
+    XLSX.utils.sheet_add_aoa(ws, [["RESUMEN CAPACITIES"]], { origin: { r: currentRow, c: 0 } });
+
+    ws['!merges'].push({
+        s: { r: currentRow, c: 0 },
+        e: { r: currentRow, c: 1 }
+    });
+
+    ws[XLSX.utils.encode_cell({ r: currentRow, c: 0 })].s = titleStyle;
+
+    currentRow += 2;
+
+    const resumenStartRow = currentRow;
+
+    XLSX.utils.sheet_add_aoa(ws, [["Contract ID", "Valor a Pagar"]], {
+        origin: { r: currentRow, c: 0 }
+    });
+
+    for (let i = 0; i < 2; i++) {
+        ws[XLSX.utils.encode_cell({ r: currentRow, c: i })].s = {
+            ...headerStyle,
+            border: thinBorder
+        };
+    }
+
+    currentRow++;
+
+    capacities.forEach(c => {
+
+        XLSX.utils.sheet_add_aoa(ws, [[c.contractId, c.valorAPagar]], {
+            origin: { r: currentRow, c: 0 }
+        });
+
+        for (let i = 0; i < 2; i++) {
+            ws[XLSX.utils.encode_cell({ r: currentRow, c: i })].s = {
+                border: thinBorder
+            };
+        }
+
+        currentRow++;
+    });
+
+    const resumenEndRow = currentRow - 1;
+
+    // Borde externo grueso resumen
+    for (let r = resumenStartRow; r <= resumenEndRow; r++) {
+        for (let c = 0; c < 2; c++) {
+            const cellRef = XLSX.utils.encode_cell({ r, c });
+            if (!ws[cellRef]) continue;
+
+            ws[cellRef].s = {
+                ...ws[cellRef].s,
+                border: {
+                    top: r === resumenStartRow ? { style: "medium" } : { style: "thin" },
+                    bottom: r === resumenEndRow ? { style: "medium" } : { style: "thin" },
+                    left: c === 0 ? { style: "medium" } : { style: "thin" },
+                    right: c === 1 ? { style: "medium" } : { style: "thin" }
+                }
+            };
+        }
+    }
+
+    currentRow += 3;
+
+    // =============================
+    // 2️⃣ DETALLES HORIZONTALES
+    // =============================
+
+    let currentCol = 0;
+    const tableWidth = 3;
+
+    capacities.forEach(capacity => {
+
+        let rowPointer = currentRow;
+        const tableStartRow = rowPointer;
+
+        // ---- TÍTULO ----
+        XLSX.utils.sheet_add_aoa(ws, [[`DETALLE ${capacity.contractId}`]], {
+            origin: { r: rowPointer, c: currentCol }
+        });
+
+        ws['!merges'].push({
+            s: { r: rowPointer, c: currentCol },
+            e: { r: rowPointer, c: currentCol + tableWidth - 1 }
+        });
+
+        ws[XLSX.utils.encode_cell({ r: rowPointer, c: currentCol })].s = titleStyle;
+
+        rowPointer++;
+
+        // ---- ENCABEZADO ----
+        XLSX.utils.sheet_add_aoa(ws,
+            [["Block id", "Driver name", "Company name"]],
+            { origin: { r: rowPointer, c: currentCol } }
+        );
+
+        for (let i = 0; i < tableWidth; i++) {
+            ws[XLSX.utils.encode_cell({ r: rowPointer, c: currentCol + i })].s = {
+                ...headerStyle,
+                border: thinBorder
+            };
+        }
+
+        rowPointer++;
+
+        // ---- FILAS ----
+        if (capacity.capacityDTOList?.length > 0) {
+
+            capacity.capacityDTOList.forEach(item => {
+
+                XLSX.utils.sheet_add_aoa(ws, [[
+                    item.blockid || '',
+                    item.driverName || '',
+                    item.compania || ''
+                ]], {
+                    origin: { r: rowPointer, c: currentCol }
+                });
+
+                for (let i = 0; i < tableWidth; i++) {
+                    ws[XLSX.utils.encode_cell({ r: rowPointer, c: currentCol + i })].s = {
+                        border: thinBorder
+                    };
+                }
+
+                rowPointer++;
+            });
+
+        } else {
+
+            XLSX.utils.sheet_add_aoa(ws, [["Sin viajes asociados"]], {
+                origin: { r: rowPointer, c: currentCol }
+            });
+
+            ws['!merges'].push({
+                s: { r: rowPointer, c: currentCol },
+                e: { r: rowPointer, c: currentCol + tableWidth - 1 }
+            });
+
+            ws[XLSX.utils.encode_cell({ r: rowPointer, c: currentCol })].s = {
+                border: thinBorder
+            };
+
+            rowPointer++;
+        }
+
+        const tableEndRow = rowPointer - 1;
+
+        // ---- BORDE EXTERNO GRUESO ----
+        for (let r = tableStartRow + 1; r <= tableEndRow; r++) {
+            for (let c = 0; c < tableWidth; c++) {
+
+                const cellRef = XLSX.utils.encode_cell({ r, c: currentCol + c });
+                if (!ws[cellRef]) continue;
+
+                ws[cellRef].s = {
+                    ...ws[cellRef].s,
+                    border: {
+                        top: r === tableStartRow + 1 ? { style: "medium" } : { style: "thin" },
+                        bottom: r === tableEndRow ? { style: "medium" } : { style: "thin" },
+                        left: c === 0 ? { style: "medium" } : { style: "thin" },
+                        right: c === tableWidth - 1 ? { style: "medium" } : { style: "thin" }
+                    }
+                };
+            }
+        }
+
+        currentCol += tableWidth + 2;
+    });
+
+    ws['!cols'] = Array(50).fill({ wch: 18 });
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+
+    const blob = new Blob([excelBuffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    saveAs(blob, fileName);
+};
+
 /**
  * Genera y descarga un archivo Excel (.xlsx) a partir de una estructura de datos más compleja,
  * permitiendo múltiples tablas con encabezados y totales en la misma hoja.
@@ -275,7 +501,7 @@ export const exportToExcelModified = (dataToExport, sheetName, fileName) => {
     saveAs(blob, fileName);
 };
 
-export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
+export const exportToExcelModified2_old = (dataToExport, sheetName, fileName) => {
     // Valida si hay datos para exportar
     if (!dataToExport || dataToExport.length === 0) {
         console.warn(`No hay datos para exportar a Excel para ${fileName}`);
@@ -544,4 +770,193 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
     const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
     saveAs(blob, fileName); // Guarda el archivo
+};
+
+export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
+    if (!dataToExport || dataToExport.length === 0) {
+        console.warn(`No hay datos para exportar a Excel para ${fileName}`);
+        alert('No hay datos para exportar.');
+        return;
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet([]);
+    let currentRow = 0;
+    const paddingBetweenCompanyTables = 2;
+    const paddingBetweenDriverTables = 1;
+
+    // Agrupamiento inicial
+    const groupedByCompanyAndDriver = dataToExport.reduce((acc, item) => {
+        const companyName = item['Compañía'];
+        const driverName = item['Driver Name'] || 'Sin Conductor Asignado';
+        if (!acc[companyName]) acc[companyName] = {};
+        if (!acc[companyName][driverName]) acc[companyName][driverName] = [];
+        acc[companyName][driverName].push(item);
+        return acc;
+    }, {});
+
+    const sortedCompanyNames = Object.keys(groupedByCompanyAndDriver).sort();
+    const allUniqueHeaders = Array.from(new Set(dataToExport.flatMap(Object.keys)));
+    const headersForDisplay = allUniqueHeaders.filter(header => header !== 'Raw Porcentaje Value (Hidden)');
+
+    // CONFIGURACIÓN DE COLUMNAS NUMÉRICAS (Agrega aquí cualquier otra que deba sumarse)
+    const columnsToSum = ['Valor pagado amazon', 'Porcentaje', 'Seguro', 'Total a pagar'];
+
+    // Ancho de columnas
+    ws['!cols'] = allUniqueHeaders.map(header => ({
+        wch: Math.max(header.length, ...dataToExport.map(item => String(item[header] || '').length)) + 2
+    }));
+
+    // Acumuladores de referencias para fórmulas de jerarquía superior
+    const globalCompanyTotalsRefs = {}; // Para el TOTAL GENERAL (suma de compañías)
+
+    sortedCompanyNames.forEach((companyName, companyIndex) => {
+        const driversInCompany = groupedByCompanyAndDriver[companyName];
+        const sortedDriverNames = Object.keys(driversInCompany).sort();
+
+        const companyDriverTotalsRefs = {}; // Para el TOTAL COMPAÑÍA (suma de drivers)
+
+        // 1. Título de Compañía
+        const companyTitleRowIdx = currentRow;
+        XLSX.utils.sheet_add_aoa(ws, [[`Facturas para Compañía: ${companyName}`]], { origin: `A${companyTitleRowIdx + 1}` });
+
+        const titleAddr = XLSX.utils.encode_cell({ c: 0, r: companyTitleRowIdx });
+        if (!ws[titleAddr]) ws[titleAddr] = {};
+        ws[titleAddr].s = headeCompanyStyle;
+
+        if (!ws['!merges']) ws['!merges'] = [];
+        ws['!merges'].push({ s: { c: 0, r: companyTitleRowIdx }, e: { c: headersForDisplay.length - 1, r: companyTitleRowIdx } });
+        currentRow += 1;
+
+        sortedDriverNames.forEach((driverName, driverIndex) => {
+            // 2. Título de Conductor
+            XLSX.utils.sheet_add_aoa(ws, [[`Conductor: ${driverName}`]], { origin: `A${currentRow + 1}` });
+            currentRow += 1;
+
+            // 3. Encabezados de tabla
+            const headerRowIdx = currentRow;
+            XLSX.utils.sheet_add_aoa(ws, [headersForDisplay], { origin: `A${headerRowIdx + 1}` });
+            headersForDisplay.forEach((_, colIdx) => {
+                const addr = XLSX.utils.encode_cell({ c: colIdx, r: headerRowIdx });
+                if (!ws[addr]) ws[addr] = {};
+                ws[addr].s = headerStyle;
+            });
+            currentRow += 1;
+
+            const driverDataStartRow = currentRow; // Primera fila de datos (0-indexed)
+
+            // 4. Filas de Datos con fórmula interna para "Total a pagar"
+            const dataRows = driversInCompany[driverName].map((factura, factIdx) => {
+                return headersForDisplay.map(header => {
+                    if (header === 'Total a pagar') {
+                        const vIdx = headersForDisplay.indexOf('Valor pagado amazon');
+                        const pIdx = headersForDisplay.indexOf('Porcentaje');
+                        const sIdx = headersForDisplay.indexOf('Seguro');
+                        const fRow = driverDataStartRow + factIdx;
+
+                        const vRef = XLSX.utils.encode_cell({ c: vIdx, r: fRow });
+                        const pRef = XLSX.utils.encode_cell({ c: pIdx, r: fRow });
+                        const sRef = XLSX.utils.encode_cell({ c: sIdx, r: fRow });
+
+                        return { f: `${vRef}-${pRef}-${sRef}` };
+                    }
+                    return factura[header] ?? '';
+                });
+            });
+
+            XLSX.utils.sheet_add_aoa(ws, dataRows, { origin: `A${driverDataStartRow + 1}` });
+            currentRow += dataRows.length;
+
+            // 5. FILA TOTAL CONDUCTOR (Suma el rango de sus datos)
+            const totalDriverRowIdx = currentRow;
+            const totalDriverRow = new Array(headersForDisplay.length).fill('');
+            totalDriverRow[0] = `Total ${driverName}:`;
+
+            headersForDisplay.forEach((header, colIdx) => {
+                if (columnsToSum.includes(header)) {
+                    const startRange = XLSX.utils.encode_cell({ c: colIdx, r: driverDataStartRow });
+                    const endRange = XLSX.utils.encode_cell({ c: colIdx, r: totalDriverRowIdx - 1 });
+
+                    // Fórmula: SUMA(A1:A10)
+                    totalDriverRow[colIdx] = { f: `SUM(${startRange}:${endRange})` };
+
+                    // Guardamos la ubicación de esta celda para la suma de la Compañía
+                    if (!companyDriverTotalsRefs[colIdx]) companyDriverTotalsRefs[colIdx] = [];
+                    companyDriverTotalsRefs[colIdx].push(XLSX.utils.encode_cell({ c: colIdx, r: totalDriverRowIdx }));
+                }
+            });
+
+            XLSX.utils.sheet_add_aoa(ws, [totalDriverRow], { origin: `A${totalDriverRowIdx + 1}` });
+
+            // Estilos del total del conductor
+            for (let i = 0; i < headersForDisplay.length; i++) {
+                const addr = XLSX.utils.encode_cell({ c: i, r: totalDriverRowIdx });
+                if (!ws[addr]) ws[addr] = {};
+                ws[addr].s = totalCompanyStyle;
+            }
+            currentRow += 1;
+
+            if (driverIndex < sortedDriverNames.length - 1) currentRow += paddingBetweenDriverTables;
+        });
+
+        // 6. FILA TOTAL COMPAÑÍA (Suma de las celdas de totales de sus conductores)
+        currentRow += paddingBetweenDriverTables;
+        const totalCompRowIdx = currentRow;
+        const totalCompanyRow = new Array(headersForDisplay.length).fill('');
+        totalCompanyRow[0] = `TOTAL COMPAÑÍA ${companyName}:`;
+
+        headersForDisplay.forEach((header, colIdx) => {
+            if (columnsToSum.includes(header) && companyDriverTotalsRefs[colIdx]) {
+                // Fórmula: SUMA(CeldaTotalDriver1, CeldaTotalDriver2...)
+                const formula = `SUM(${companyDriverTotalsRefs[colIdx].join(',')})`;
+                totalCompanyRow[colIdx] = { f: formula };
+
+                // Guardamos la ubicación de esta celda para el Total General Final
+                if (!globalCompanyTotalsRefs[colIdx]) globalCompanyTotalsRefs[colIdx] = [];
+                globalCompanyTotalsRefs[colIdx].push(XLSX.utils.encode_cell({ c: colIdx, r: totalCompRowIdx }));
+            }
+        });
+
+        XLSX.utils.sheet_add_aoa(ws, [totalCompanyRow], { origin: `A${totalCompRowIdx + 1}` });
+
+        // Estilos del total de compañía
+        for (let i = 0; i < headersForDisplay.length; i++) {
+            const addr = XLSX.utils.encode_cell({ c: i, r: totalCompRowIdx });
+            if (!ws[addr]) ws[addr] = {};
+            ws[addr].s = totalGeneralStyle;
+        }
+        currentRow += 1;
+
+        if (companyIndex < sortedCompanyNames.length - 1) currentRow += paddingBetweenCompanyTables;
+    });
+
+    // 7. FILA TOTAL GENERAL FINAL (Suma de las celdas de totales de todas las compañías)
+    currentRow += paddingBetweenCompanyTables;
+    const finalRowIdx = currentRow;
+    const finalTotalRow = new Array(headersForDisplay.length).fill('');
+    finalTotalRow[0] = 'TOTAL GENERAL REPORTADO:';
+
+    headersForDisplay.forEach((header, colIdx) => {
+        if (columnsToSum.includes(header) && globalCompanyTotalsRefs[colIdx]) {
+            const formula = `SUM(${globalCompanyTotalsRefs[colIdx].join(',')})`;
+            finalTotalRow[colIdx] = { f: formula };
+        }
+    });
+
+    XLSX.utils.sheet_add_aoa(ws, [finalTotalRow], { origin: `A${finalRowIdx + 1}` });
+
+    // Estilos del total general
+    for (let i = 0; i < headersForDisplay.length; i++) {
+        const addr = XLSX.utils.encode_cell({ c: i, r: finalRowIdx });
+        if (!ws[addr]) ws[addr] = {};
+        ws[addr].s = totalGeneralStyle;
+    }
+    currentRow += 1;
+
+    // Ajustes finales y exportación
+    ws['!ref'] = XLSX.utils.encode_range({ s: { c: 0, r: 0 }, e: { c: headersForDisplay.length - 1, r: currentRow - 1 } });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+    saveAs(blob, fileName);
 };
