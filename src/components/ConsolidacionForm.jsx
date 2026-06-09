@@ -179,34 +179,34 @@ function ConsolidacionForm() {
         setCurrentContractId('');
     };
 
-    const downloadFacturasConsolidadas = () => {
-        if (consolidatedData && consolidatedData.facturasConsolidadas) {
-            // Mapea los datos para que los nombres de las columnas sean más amigables en el Excel si es necesario
-            const dataToExport = consolidatedData.facturasConsolidadas.map(factura => ({
-                'Block ID': factura.idViaje,
-                'Origen': factura.origen,
-                'Fecha Origen': formatDate(factura.fechaOrigen),
-                'Destino': factura.destino,
-                'Fecha Destino': formatDate(factura.fechaDestino),
-                'Driver Name': factura.driverName,
-                'Compañía': factura.nombreCompania,
-                'Valor pagado amazon': parseFloat(factura.pay),
-                'Porcentaje':parseFloat((parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100).toFixed(2)),
-                'Seguro':0,
-                'Total a pagar': parseFloat((parseFloat(factura.pay) - (parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100)).toFixed(2)),
-                'Estado': factura.estado,
-                'Raw Porcentaje Value (Hidden)': factura.porcentaje
-                // Agrega más campos si los tienes y quieres exportarlos
-            }));
-            exportToExcelModified2(dataToExport, 'Trips',
-                'facturas_consolidadas_por_compania.xlsx');
+ const downloadFacturasConsolidadas = () => {
+         if (consolidatedData && consolidatedData.facturasConsolidadas) {
+             // Mapea los datos para que los nombres de las columnas sean más amigables en el Excel si es necesario
+             const dataToExport = consolidatedData.facturasConsolidadas.map(factura => ({
+                 'Block ID': factura.idViaje,
+                 'Origen': factura.origen,
+                 'Fecha Origen': formatDate(factura.fechaOrigen),
+                 'Destino': factura.destino,
+                 'Fecha Destino': formatDate(factura.fechaDestino),
+                 'Driver Name': factura.driverName,
+                 'Compañía': factura.nombreCompania,
+                  'Costo estimado': factura.estimadoCosto != null ? Number(factura.estimadoCosto) : 0,
+                 'Valor pagado amazon': parseFloat(factura.pay),
+                 'Porcentaje':parseFloat((parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100).toFixed(2)),
+                 'Total a pagar': parseFloat((parseFloat(factura.pay) - (parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100)).toFixed(2)),
+                 'Estado': factura.estado,
+                 'Raw Porcentaje Value (Hidden)': factura.porcentaje
+                 // Agrega más campos si los tienes y quieres exportarlos
+             }));
+             exportToExcelModified2(dataToExport, 'Trips',
+                 'facturas_consolidadas_por_compania.xlsx');
 
-            //exportToExcel(dataToExport, 'Facturas Consolidadas', 'facturas_consolidadas.xlsx');
-            setSuccessMessage('Archivo "facturas_consolidadas.xlsx" descargado.');
-        } else {
-            setError('No hay facturas consolidadas para descargar.');
-        }
-    };
+             //exportToExcel(dataToExport, 'Facturas Consolidadas', 'facturas_consolidadas.xlsx');
+             setSuccessMessage('Archivo "facturas_consolidadas.xlsx" descargado.');
+         } else {
+             setError('No hay facturas consolidadas para descargar.');
+         }
+     };
 
     const downloadCapacitiesGenerados_old = () => {
         if (consolidatedData && consolidatedData.capacities) {

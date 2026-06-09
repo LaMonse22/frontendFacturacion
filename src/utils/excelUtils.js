@@ -621,7 +621,6 @@ export const exportToExcelModified2_old = (dataToExport, sheetName, fileName) =>
                     if (header === 'Total a pagar') {
                         const valorPagadoAmazonColIndex = headersForDisplay.indexOf('Valor pagado amazon');
                         const porcentajeColIndex = headersForDisplay.indexOf('Porcentaje');
-                        const seguroColIndex = headersForDisplay.indexOf('Seguro');
 
                         // Calcula la fila actual de la factura en Excel
                         const facturaRow = driverDataStartRow + factIndex; // Excel usa índices de fila 1-based
@@ -629,9 +628,8 @@ export const exportToExcelModified2_old = (dataToExport, sheetName, fileName) =>
                         // Construye la fórmula de Excel para "Total a pagar" (Ej: =H2-I2-J2)
                         const valorCellRef = XLSX.utils.encode_cell({ c: valorPagadoAmazonColIndex, r: facturaRow - 1 });
                         const porcentajeCellRef = XLSX.utils.encode_cell({ c: porcentajeColIndex, r: facturaRow - 1 });
-                        const seguroCellRef = XLSX.utils.encode_cell({ c: seguroColIndex, r: facturaRow - 1 });
 
-                        let formula = `=${valorCellRef}-${porcentajeCellRef}-${seguroCellRef}`;
+                        let formula = `=${valorCellRef}-${porcentajeCellRef}`;
 
                         return { f: formula }; // Objeto { f: formula } para XLSX
                     }
@@ -799,7 +797,7 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
     const headersForDisplay = allUniqueHeaders.filter(header => header !== 'Raw Porcentaje Value (Hidden)');
 
     // CONFIGURACIÓN DE COLUMNAS NUMÉRICAS (Agrega aquí cualquier otra que deba sumarse)
-    const columnsToSum = ['Valor pagado amazon', 'Porcentaje', 'Seguro', 'Total a pagar'];
+    const columnsToSum = ['Valor pagado amazon', 'Porcentaje', 'Total a pagar', 'Costo estimado'];
 
     // Ancho de columnas
     ws['!cols'] = allUniqueHeaders.map(header => ({
@@ -850,14 +848,12 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
                     if (header === 'Total a pagar') {
                         const vIdx = headersForDisplay.indexOf('Valor pagado amazon');
                         const pIdx = headersForDisplay.indexOf('Porcentaje');
-                        const sIdx = headersForDisplay.indexOf('Seguro');
                         const fRow = driverDataStartRow + factIdx;
 
                         const vRef = XLSX.utils.encode_cell({ c: vIdx, r: fRow });
                         const pRef = XLSX.utils.encode_cell({ c: pIdx, r: fRow });
-                        const sRef = XLSX.utils.encode_cell({ c: sIdx, r: fRow });
 
-                        return { f: `${vRef}-${pRef}-${sRef}` };
+                        return { f: `${vRef}-${pRef}` };
                     }
                     return factura[header] ?? '';
                 });
