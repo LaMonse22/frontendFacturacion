@@ -190,7 +190,7 @@ function ConsolidacionForm() {
                  'Fecha Destino': formatDate(factura.fechaDestino),
                  'Driver Name': factura.driverName,
                  'Compañía': factura.nombreCompania,
-                  'Costo estimado': factura.estimadoCosto != null ? Number(factura.estimadoCosto) : 0,
+                 'Costo estimado': factura.estimadoCosto != null ? Number(factura.estimadoCosto) : 0,
                  'Valor pagado amazon': parseFloat(factura.pay),
                  'Porcentaje':parseFloat((parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100).toFixed(2)),
                  'Total a pagar': parseFloat((parseFloat(factura.pay) - (parseFloat(factura.pay) * parseFloat(factura.porcentaje) / 100)).toFixed(2)),

@@ -687,7 +687,7 @@ export const exportToExcelModified2_old = (dataToExport, sheetName, fileName) =>
         const totalCompanyFinalRowIndex = currentRow + 1; // Fila donde irá el total de la compañía
 
         if (totalAPagarColIndexGlobal !== -1) {
-            totalCompanyRow[0] = `Total para Compañía ${companyName}:`; // Etiqueta en la primera columna
+            totalCompanyRow[0] = `TOTAL A PAGAR A COMPAÑÍA ${companyName}:`; // Etiqueta en la primera columna
 
             // *** CAMBIO CLAVE: Total de Compañía como SUMA de los totales de sus drivers ***
             if (driverTotalsCellRefs.length > 0) {
@@ -700,7 +700,7 @@ export const exportToExcelModified2_old = (dataToExport, sheetName, fileName) =>
             companyTotalsCellRefs.push(XLSX.utils.encode_cell({ c: totalAPagarColIndexGlobal, r: totalCompanyFinalRowIndex - 1 }));
 
         } else {
-            totalCompanyRow[0] = `Total para Compañía ${companyName}:`;
+            totalCompanyRow[0] = `TOTAL A PAGAR A COMPAÑÍA ${companyName}:`;
             totalCompanyRow[1] = 0; // Si no hay columna, el total es 0
         }
         XLSX.utils.sheet_add_aoa(ws, [totalCompanyRow], { origin: `A${totalCompanyFinalRowIndex}` });
@@ -898,7 +898,7 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
         currentRow += paddingBetweenDriverTables;
         const totalCompRowIdx = currentRow;
         const totalCompanyRow = new Array(headersForDisplay.length).fill('');
-        totalCompanyRow[0] = `TOTAL COMPAÑÍA ${companyName}:`;
+        totalCompanyRow[3] = `TOTAL A PAGAR A COMPAÑÍA ${companyName}:`;
 
         headersForDisplay.forEach((header, colIdx) => {
             if (columnsToSum.includes(header) && companyDriverTotalsRefs[colIdx]) {
@@ -913,6 +913,10 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
         });
 
         XLSX.utils.sheet_add_aoa(ws, [totalCompanyRow], { origin: `A${totalCompRowIdx + 1}` });
+
+        // Combina las celdas D:G de la etiqueta de total de compañía
+        if (!ws['!merges']) ws['!merges'] = [];
+        ws['!merges'].push({ s: { c: 3, r: totalCompRowIdx }, e: { c: 6, r: totalCompRowIdx } });
 
         // Estilos del total de compañía
         for (let i = 0; i < headersForDisplay.length; i++) {
