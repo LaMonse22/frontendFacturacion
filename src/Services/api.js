@@ -5,7 +5,7 @@
 // API_BASE_URL es el nombre de la constante.
 // 'http://localhost:8080/api/facturacion' es el valor de la constante. Este es el punto de entrada principal para tus endpoints de facturación en el backend.
 // TEORÍA: Usar constantes para URLs base es una buena práctica. Si despliegas tu backend en un servidor diferente, solo tendrías que cambiar esta línea.
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = 'http://localhost:8081/api';
 
 // --- FUNCIONES PARA CONSOLIDACIÓN Y GUARDADO ---
 

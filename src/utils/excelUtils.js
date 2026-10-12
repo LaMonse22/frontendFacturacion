@@ -860,6 +860,21 @@ export const exportToExcelModified2 = (dataToExport, sheetName, fileName) => {
             });
 
             XLSX.utils.sheet_add_aoa(ws, dataRows, { origin: `A${driverDataStartRow + 1}` });
+
+            // Resalta en morado "Costo estimado" cuando no es cero y difiere de "Valor pagado amazon"
+            const costoIdx = headersForDisplay.indexOf('Costo estimado');
+            if (costoIdx !== -1) {
+                driversInCompany[driverName].forEach((factura, factIdx) => {
+                    const costo = Number(factura['Costo estimado']) || 0;
+                    const pagado = Number(factura['Valor pagado amazon']) || 0;
+                    if (costo !== 0 && Math.abs(costo - pagado) > 0.005) {
+                        const addr = XLSX.utils.encode_cell({ c: costoIdx, r: driverDataStartRow + factIdx });
+                        if (!ws[addr]) ws[addr] = { t: 'n', v: costo };
+                        ws[addr].s = { ...(ws[addr].s || {}), fill: { patternType: 'solid', fgColor: { rgb: 'B57EDC' } } };
+                    }
+                });
+            }
+
             currentRow += dataRows.length;
 
             // 5. FILA TOTAL CONDUCTOR (Suma el rango de sus datos)
